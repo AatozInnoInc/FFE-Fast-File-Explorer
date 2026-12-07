@@ -3,19 +3,27 @@
 //!
 //! Nothing here calls Win32. [`ClosedTabs`] stores each path it is given and
 //! does not read the disk or the USN journal. The most recent path is last.
-//! The stack is unbounded. Eviction is TODO: define.
+//! The stack holds at most [`ClosedTabs::CAPACITY`] paths. When it is full,
+//! remembering another path drops the oldest one.
+
+use std::collections::VecDeque;
 
 /// Closed paths. The most recent path is last.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ClosedTabs {
-    /// Closed paths in the order they were closed.
-    paths: Vec<String>,
+    /// Closed paths in the order they were closed. Oldest at the front.
+    paths: VecDeque<String>,
 }
 
 impl ClosedTabs {
+    /// Most paths a pane remembers. The oldest is dropped past this.
+    pub const CAPACITY: usize = 25;
+
     /// An empty stack. Each pane owns one.
     pub fn new() -> Self {
-        Self { paths: Vec::new() }
+        Self {
+            paths: VecDeque::with_capacity(Self::CAPACITY),
+        }
     }
 
     /// How many closed paths are remembered. Test-only.
@@ -31,17 +39,20 @@ impl ClosedTabs {
     }
 
     /// Remember `path`. Empty or whitespace-only is ignored. Does not
-    /// normalize. Does not cap the stack.
+    /// normalize. When the stack is full, the oldest path is dropped.
     pub fn remember(&mut self, path: &str) {
         if path.trim().is_empty() {
             return;
         }
-        self.paths.push(path.to_string());
+        if self.paths.len() == Self::CAPACITY {
+            self.paths.pop_front();
+        }
+        self.paths.push_back(path.to_string());
     }
 
     /// Pop the most recent path.
     pub fn reopen(&mut self) -> Option<String> {
-        self.paths.pop()
+        self.paths.pop_back()
     }
 }
 
@@ -114,15 +125,29 @@ mod tests {
     }
 
     #[test]
-    fn a_thousand_remembers_all_reopen() {
+    fn a_full_stack_reopens_every_path() {
         let mut tabs = ClosedTabs::new();
-        for i in 0..1000 {
+        for i in 0..ClosedTabs::CAPACITY {
             tabs.remember(&format!("C:\\dir\\{i}"));
         }
-        assert_eq!(tabs.len(), 1000);
-        for i in (0..1000).rev() {
+        assert_eq!(tabs.len(), ClosedTabs::CAPACITY);
+        for i in (0..ClosedTabs::CAPACITY).rev() {
             assert_eq!(tabs.reopen(), Some(format!("C:\\dir\\{i}")));
         }
         assert!(tabs.is_empty());
+    }
+
+    #[test]
+    fn past_capacity_the_oldest_paths_are_dropped() {
+        let mut tabs = ClosedTabs::new();
+        let total = ClosedTabs::CAPACITY + 975;
+        for i in 0..total {
+            tabs.remember(&format!("C:\\dir\\{i}"));
+        }
+        assert_eq!(tabs.len(), ClosedTabs::CAPACITY);
+        for i in (total - ClosedTabs::CAPACITY..total).rev() {
+            assert_eq!(tabs.reopen(), Some(format!("C:\\dir\\{i}")));
+        }
+        assert_eq!(tabs.reopen(), None);
     }
 }

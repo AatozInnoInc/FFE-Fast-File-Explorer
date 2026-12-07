@@ -233,7 +233,8 @@ struct PaneView {
     notice_label: HWND,
     /// Order of the rows already listed. Search hits are not sorted.
     sort: Option<RowSort>,
-    /// Paths of tabs closed in this pane. Most recent last. Eviction: TODO, define.
+    /// Paths of tabs closed in this pane. Most recent last. Holds at most
+    /// [`ClosedTabs::CAPACITY`]; the oldest is dropped past that.
     closed: ClosedTabs,
 }
 
