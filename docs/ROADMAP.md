@@ -45,6 +45,10 @@ The next substantial capability step.
 - [x] Customize every keyboard shortcut. Built-in chords stay until the user changes them. A missing `rapid-explorer-shortcuts.txt` stays missing. Storing the builtin map removes the file. A chord needs Ctrl or Alt unless its key is F1 to F24. An unreadable file is logged and the builtin chords are used. Enter in the address bar is not a customizable chord (`done`)
 - [x] A timed-out pane shows "Not responding" on its own label. A busy volume does not. A finished listing clears it. There is no auto-retry (`done`)
 - [x] Alt+Up opens the parent directory of the active pane. Plain Up stays list navigation. Drive roots and UNC share roots stay put. The parent comes from the path text (`done`)
+- [x] Column headers sort the rows already listed by name, size, or date modified. Equal keys keep their order. The header shows the sort arrow. Selected files stay selected when rows reorder. An unchanged cache hit does not repaint. Search hits are not sorted (`done`)
+- [x] A tree child whose path text repeats the node or an ancestor is not inserted. Reparse targets are not followed, so a junction back to an ancestor under another name is not caught yet (`done`)
+- [x] A reparse point draws a small square on its name icon in the system highlight color. Search hits do not. There is no shell overlay (`done`)
+- [x] Ctrl+Shift+T reopens the most recently closed tab in that pane, starting on that path with no Back. The closed-tab stack keeps the 25 most recent paths per pane and drops the oldest (`done`)
 
 ## Future / parking lot
 

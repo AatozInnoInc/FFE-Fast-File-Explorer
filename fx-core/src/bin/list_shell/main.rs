@@ -5,10 +5,13 @@
 //! window paints, before the first `poll`.
 
 mod cell;
+mod closed_tabs;
+mod column_sort;
 mod columns;
 mod commands;
 #[cfg(windows)]
 mod draw;
+mod expand_guard;
 #[cfg(windows)]
 mod file_ops;
 mod icons;
@@ -19,6 +22,7 @@ mod panes;
 mod parent_path;
 mod places;
 mod query;
+mod reparse_mark;
 mod rows;
 mod tab_history;
 #[cfg(windows)]
